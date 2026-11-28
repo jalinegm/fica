@@ -63,7 +63,7 @@ function navigation(state) {
     <div class="export-actions" role="group" aria-label="Exportar análise">
       <button type="button" data-action="download">Baixar .xlsx</button>
       <button type="button" data-action="print" aria-describedby="print-hint">Imprimir / PDF</button>
-    </div><p id="print-hint" class="print-hint">Na impressão, desmarque “Cabeçalhos e rodapés”.</p></div></div>`;
+    </div></div></div>`;
 }
 
 const sampleSheet = [
@@ -97,25 +97,26 @@ function sampleSheetView() {
 }
 
 function uploadView(state) {
-  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1"><span class="word">fica</span>
-      <span class="meaning">Frequência e Indicadores de Continuidade no AVA</span></h1>
-      <p class="question">Quem pode precisar de <mark>contato</mark> nesta semana?</p>
-      <p>A FICA lê o log do Moodle e mostra, estudante por estudante, quem está se afastando e como a turma se distribui pelas semanas.</p></div>
+  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1"><picture>
+      <source media="print, (prefers-reduced-motion: reduce)" srcset="{{LOGO_STATIC}}">
+      <img class="wordmark-logo" src="{{LOGO_ANIMATED}}" alt="FICA" width="260" height="89">
+      </picture>
+      <span class="meaning">Frequência e Indicadores de Continuidade no AVEA</span></h1>
+      <p>A FICA lê o log do Moodle e mostra, estudante por estudante, quem está se afastando e como a turma se distribui pelas semanas.</p>
+      <button type="button" class="link export-guide" data-action="help">Como exportar os logs do Moodle</button></div>
     <div class="sheet-wrap">${sampleSheetView()}</div>
-    <aside class="ticket"><h2>Sua turma entra aqui</h2>
+    <aside class="ticket">
     <p class="pointer" aria-hidden="true"><span>comece<br>por aqui</span><svg viewBox="0 0 90 40"><path d="M4 8C30 4 56 12 80 30"/><path d="M66 30 81 31 76 17"/></svg></p>
     <form id="upload-form" class="stack">
       <div class="drop field big" data-drop="log-file">
-        <label for="log-file">Log do curso (obrigatório)</label><input type="file" id="log-file" accept=".csv,text/csv" aria-describedby="log-file-hint log-file-error">
+        <label for="log-file">Log do curso</label><input type="file" id="log-file" accept=".csv,text/csv" aria-describedby="log-file-hint log-file-error" aria-required="true">
         <small id="log-file-hint" class="muted pick-hint">Arraste o CSV até aqui ou escolha o arquivo.</small>
         <div id="log-file-error" class="error" role="alert"></div></div>
       <div class="drop field" data-drop="completion-file">
         <label for="completion-file">Conclusão de atividades <span class="muted">(opcional)</span></label><input type="file" id="completion-file" accept=".csv,text/csv" aria-describedby="completion-file-hint completion-file-error">
         <small id="completion-file-hint" class="muted pick-hint">Mostra o que cada estudante concluiu.</small>
         <div id="completion-file-error" class="error" role="alert"></div></div>
-      <div class="field"><label for="class-name">Nome da turma <span class="muted">(opcional)</span></label><input id="class-name" placeholder="Ex.: Introdução à Informática · 2026/1"></div>
       <button type="submit" class="primary go">Analisar a turma</button>
-      <p class="privacy"><strong>Os arquivos são lidos só no seu computador.</strong> Nada é enviado para a internet.</p>
       <div class="actions">
         <button type="button" class="link" data-action="demo">Ver exemplo com dados fictícios</button>
         ${state.classes.length ? '<button type="button" data-action="return-analysis">Voltar à análise</button>' : ''}</div>
@@ -156,19 +157,26 @@ function helpView() {
   let video = '';
   if (/^https:\/\//i.test(VIDEO_AJUDA)) video = `<p><a href="${uiEscape(VIDEO_AJUDA)}" target="_blank" rel="noopener noreferrer">Assistir ao vídeo</a></p>`;
   else if (/^(?!\/)[\w/.\-]+\.mp4$/i.test(VIDEO_AJUDA)) video = `<video controls preload="none" src="${uiEscape(VIDEO_AJUDA)}">Vídeo de exportação dos relatórios do Moodle.</video>`;
-  return `<section id="moodle-help" class="surface narrow stack help"><h1 data-view-heading tabindex="-1">Como baixar os relatórios do Moodle</h1>
+  return `<section id="moodle-help" class="help">
+    <div class="help-top">
+      <img class="help-logo" src="{{LOGO_STATIC}}" alt="FICA" width="130" height="45">
+      <button type="button" class="link" data-action="back">Voltar</button>
+    </div>
+    <h1 data-view-heading tabindex="-1">Como baixar os relatórios do <mark>Moodle</mark></h1>
+    <div class="help-content">
+    <div class="help-guide stack">
     <div><h2>Log do curso</h2><ol><li>Abra o curso e vá a <strong>Relatórios → Logs</strong>.</li>
       <li>Deixe selecionados todos os participantes, dias, atividades e demais filtros.</li>
       <li>Selecione <strong>Obter estes logs</strong>.</li>
       <li>Escolha <strong>Valores separados por vírgula (.csv)</strong> e baixe o arquivo.</li></ol></div>
     <div><h2>Conclusão de atividades</h2><ol><li>No curso, acesse <strong>Relatórios → Conclusão de atividades</strong>.</li>
       <li>Baixe o relatório em <strong>CSV</strong> e carregue-o no campo opcional da mesma turma.</li></ol></div>
-    ${video}
-    <div class="stack"><h2>Perguntas frequentes</h2>
+    ${video}</div>
+    <div class="help-faq"><h2>Perguntas frequentes</h2>
       <details><summary>Por que alguns estudantes não aparecem?</summary><p>O log só registra quem fez algo no curso. Use a conclusão de atividades para incluir toda a turma.</p></details>
       <details><summary>Como os padrões são definidos?</summary><p>Os padrões usam dias de ausência e distribuição das semanas com acesso. São sinais para orientar o acompanhamento.</p></details>
       <details><summary>Meus dados saem do computador?</summary><p>Os relatórios são processados no seu navegador. Você escolhe onde guardar os CSVs e PDFs que exportar.</p></details>
-    </div><div class="actions"><button type="button" data-action="back">Voltar</button></div></section>`;
+    </div></div></section>`;
 }
 
 function analysisView(state, c) {
@@ -182,7 +190,8 @@ export function render(state) {
   currentState = state;
   const c = activeClass(state);
   document.querySelector('#top-class').textContent = c?.name ?? '';
-  document.documentElement?.classList?.toggle('on-start', state.view === 'upload' || !state.view);
+  document.documentElement?.classList?.toggle('on-start', state.view === 'upload' || state.view === 'help' || !state.view);
+  document.documentElement?.classList?.toggle('on-help', state.view === 'help');
   const loadButton = document.querySelector('#load-button');
   loadButton.hidden = state.view === 'upload';
   loadButton.textContent = state.classes.length ? 'Carregar outra turma' : 'Carregar arquivos';
@@ -191,7 +200,8 @@ export function render(state) {
   if (state.view === 'help') main.innerHTML = helpView();
   else if (state.view === 'review') main.innerHTML = reviewView(state.draft);
   else if (state.view === 'analysis' && c) {
-    main.innerHTML = (c.demo ? '<p class="demo-band">Dados fictícios de demonstração</p>' : '') +
+    main.innerHTML = '<p id="print-hint" class="print-hint">Na impressão, desmarque “Cabeçalhos e rodapés”.</p>' +
+      (c.demo ? '<p class="demo-band">Dados fictícios de demonstração</p>' : '') +
       `<section role="tabpanel" id="panel-${state.tab}" aria-labelledby="tab-${state.tab}">${analysisView(state, c)}</section>` +
       tabs.filter(([id]) => id !== state.tab).map(([id]) =>
         `<section role="tabpanel" id="panel-${id}" aria-labelledby="tab-${id}" hidden></section>`).join('');
@@ -254,9 +264,8 @@ async function submitUpload(form) {
   }
   const [log, completion] = results.map(result => result.value);
   if (completion) completion.students = completion.students.map(({ name, done }) => ({ name, done }));
-  const typed = form.querySelector('#class-name').value.trim();
-  let draft = completeOffer({ name: typed || log.course || 'Turma', log, completion }, currentState.absenceLimit);
-  if (!typed && draft.period?.start) {
+  let draft = completeOffer({ name: log.course || 'Turma', log, completion }, currentState.absenceLimit);
+  if (draft.period?.start) {
     const [year, month] = draft.period.start.split('-');
     draft = { ...draft, name: `${log.course || 'Turma'} · ${year}/${Number(month) <= 6 ? 1 : 2}` };
   }
@@ -740,7 +749,7 @@ export function spreadsheet(c) {
     ['Limite de ausência', c.absenceLimit + ' dias'], ['', ''],
     ['Padrões', ''], ...PATTERNS.map(({ label, strategy }) => [label, strategy]), ['', ''],
     ['Observação', 'Acesso ao Moodle não é o mesmo que participação ou aprendizagem.'],
-    ['Gerado pela FICA', 'Frequência e Indicadores de Continuidade no AVA'],
+    ['Gerado pela FICA', 'Frequência e Indicadores de Continuidade no AVEA'],
   ];
   return [
     { name: 'Estudantes', rows: [headers, ...rows], widths: [36, 10, 12, 12, 10, 14, 13, 16, 11, 11, 11, 13, 12, 22, 48] },
@@ -762,7 +771,7 @@ function downloadSpreadsheet(c) {
 
 function printReport(c) {
   const report = document.querySelector('#print-report');
-  report.innerHTML = c ? `<header class="print-heading"><p class="print-brand">fica</p>
+  report.innerHTML = c ? `<header class="print-heading"><p class="print-brand"><img src="{{LOGO_STATIC}}" alt="FICA" width="52" height="18"></p>
     <h1>${uiEscape(c.name)}</h1>
     <p class="print-period">${periodLabel(c.period)} · ${referenceNote(c)}${c.demo ? ' · <span class="print-demo">Dados fictícios de demonstração</span>' : ''}</p></header>
     ${classSummary(c)}

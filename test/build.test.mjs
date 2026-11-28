@@ -15,7 +15,7 @@ test('the offline page ships exactly the hashes for its embedded blocks', () => 
   assert.doesNotMatch(page, /\bstyle=("|')|\bsrc="https?:/);
   assert.doesNotMatch(page.replace(/<section id="moodle-help"[\s\S]*?<\/section>/, ''), /\bhref="https?:/);
   for (const label of ['Quem precisa de contato', 'Diário semanal', 'Comparar turmas',
-    'Conclusão de atividades', 'Os arquivos são lidos só no seu computador']) assert.ok(page.includes(label));
+    'Conclusão de atividades', 'Como exportar os logs do Moodle']) assert.ok(page.includes(label));
 });
 
 test('repeated offer names replace the class and become active', () => {

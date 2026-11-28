@@ -38,7 +38,9 @@ test('the built classic script renders all demo tabs and prepares a named print 
   };
   const localStorage = { getItem: () => '21' };
   runInNewContext(script, { document, window, localStorage });
-  assert.match(nodes.get('main').innerHTML, /Log do curso \(obrigatório\)/);
+  assert.match(nodes.get('main').innerHTML, /<label for="log-file">Log do curso<\/label>/);
+  assert.match(nodes.get('main').innerHTML, /data-action="help">Como exportar os logs do Moodle/);
+  assert.doesNotMatch(nodes.get('main').innerHTML, /id="class-name"/);
   const click = dataset => listeners.click({ target: { closest: () => ({ dataset }) } });
   click({ action: 'demo' });
   assert.match(nodes.get('main').innerHTML, /Dados fictícios de demonstração/);

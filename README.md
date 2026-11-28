@@ -1,6 +1,6 @@
 # FICA
 
-Frequência e Indicadores de Continuidade no AVA. Ferramenta para docentes e tutores que acompanham turmas no Moodle. A partir dos relatórios do curso, a FICA mostra quem pode precisar de contato, os acessos semana a semana, a comparação entre ofertas e a relação entre acesso e conclusão de atividades.
+Frequência e Indicadores de Continuidade no AVEA. Ferramenta para docentes e tutores que acompanham turmas no Moodle. A partir dos relatórios do curso, a FICA mostra quem pode precisar de contato, os acessos semana a semana, a comparação entre ofertas e a relação entre acesso e conclusão de atividades.
 
 **Página no GitHub Pages** (endereço a configurar) `https://<usuario>.github.io/fica/`
 

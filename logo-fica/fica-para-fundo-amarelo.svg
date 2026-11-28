@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 59 411 142" width="411" height="142" role="img" aria-label="FICA">
+<title>FICA</title>
+<defs><clipPath id="fica-c"><path d="M160 40H330V100H262V166H330V220H160Z"/></clipPath></defs>
+<path d="M15 60H100V88H45V117H90V144H45V200H15Z" fill="#1C2E6E"/>
+<path d="M111 60H163V77H147V183H163V200H111V183H127V77H111Z" fill="#2347B8"/>
+<path clip-path="url(#fica-c)" fill-rule="evenodd" d="M174 130A71 71 0 1 0 316 130A71 71 0 1 0 174 130Z M205 130A40 40 0 1 1 285 130A40 40 0 1 1 205 130Z" fill="#1C2E6E"/>
+<path fill-rule="evenodd" d="M306 200L348 60H384L426 200H394L383.8 166H348.2L338 200Z M366 106.7L376 140H356Z" fill="#1C2E6E"/>
+</svg>
