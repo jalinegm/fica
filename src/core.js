@@ -335,6 +335,8 @@ export function summarizeClass(c) {
     name: c.name, n, staffCount: c.staff.length, start: c.period.start, end: c.period.end, weeks: c.weeks,
     medianWeeksActive: median(values('weeksActive')), meanWeeksActive: Math.round(10 * mean(values('weeksActive'))) / 10,
     medianDaysActive: median(values('daysActive')), medianLongestAbsence: median(values('longestAbsence')),
+    medianAccesses: median(values('accesses')),
+    studentsWithoutAccess: values('accesses').filter(accesses => accesses === 0).length,
     patternCounts, patternPct,
     studentsWithGap7: values('gaps7').filter(Boolean).length,
     studentsWithGap14: values('gaps14').filter(Boolean).length,

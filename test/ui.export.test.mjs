@@ -57,10 +57,16 @@ test('the built classic script renders all demo tabs and prepares a named print 
     }
   }
   click({ tab: 'compare' });
+  assert.match(nodes.get('main').innerHTML, /Indicadores de frequência e regularidade por turma/);
+  assert.match(nodes.get('main').innerHTML, /Estudantes com ausência de 21\+ dias/);
+  click({ action: 'print' });
+  assert.match(nodes.get('#print-report').innerHTML, /Acessos por estudante \(mediana\)/);
+  assert.match(nodes.get('#print-report').innerHTML, /MSI 2025\/1.*MSI 2026\/1/);
   click({ action: 'toggle-comparison', index: '1' });
   assert.match(nodes.get('main').innerHTML, /Inclua pelo menos duas turmas/);
   assert.match(nodes.get('main').innerHTML, /Reincluir: MSI 2026\/1/);
   assert.doesNotMatch(nodes.get('main').innerHTML, /Indicadores por turma/);
+  assert.doesNotMatch(nodes.get('main').innerHTML, /Indicadores de frequência e regularidade por turma/);
   assert.match(nodes.get('#navigation').innerHTML, /MSI 2026\/1/);
   click({ action: 'toggle-comparison', index: '1' });
   assert.match(nodes.get('main').innerHTML, /Indicadores por turma/);

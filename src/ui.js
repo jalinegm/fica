@@ -62,7 +62,7 @@ function navigation(state) {
     <div class="nav-tools">${state.classes.length > 1 ? `<label class="class-select">Turma <select id="active-class">${choices}</select></label>` : ''}
     <div class="export-actions" role="group" aria-label="Exportar análise">
       <button type="button" data-action="download">Baixar .xlsx</button>
-      <button type="button" data-action="print" aria-describedby="print-hint">Imprimir / PDF</button>
+      <button type="button" data-action="print" aria-describedby="print-hint"${state.tab === 'compare' && comparisonOffers(state).length < 2 ? ' disabled' : ''}>Imprimir / PDF</button>
     </div></div></div>`;
 }
 
@@ -399,7 +399,10 @@ function bindPage() {
       showPicked(input);
     });
   }
-  window.addEventListener('beforeprint', () => printReport(activeClass(currentState)));
+  window.addEventListener('beforeprint', () => {
+    if (currentState.view === 'analysis' && currentState.tab === 'compare') printComparison(currentState);
+    else printReport(activeClass(currentState));
+  });
   render(currentState);
 }
 
@@ -628,14 +631,33 @@ export function compareRows(summaries) {
   return rows.map(([label, format]) => ({ label, values: summaries.map(format) }));
 }
 
+const isExcludedFromComparison = (state, offer) => state.excludedFromComparison?.has(normalizeName(offer.name));
+const comparisonOffers = state => state.classes.filter(offer => !isExcludedFromComparison(state, offer));
+
+function frequencyReport(summaries) {
+  const countWithPct = (count, total) => total ? `${count} (${numberPt(100 * count / total)}%)` : String(count);
+  const indicators = [
+    ['Acessos por estudante (mediana)', s => numberPt(s.medianAccesses)],
+    ['Dias com acesso (mediana)', s => numberPt(s.medianDaysActive)],
+    ['Semanas com acesso (mediana / total)', s => `${numberPt(s.medianWeeksActive)} / ${s.weeks}`],
+    ['Semanas com acesso (média)', s => numberPt(s.meanWeeksActive)],
+    ['Estudantes que nunca acessaram', s => countWithPct(s.studentsWithoutAccess, s.n)],
+    ['Estudantes com ausência de 14+ dias', s => countWithPct(s.studentsWithGap14, s.n)],
+    ['Estudantes com ausência de 21+ dias', s => countWithPct(s.studentsWithGap21, s.n)],
+    ['Maior intervalo sem acesso (mediana, dias)', s => numberPt(s.medianLongestAbsence)],
+    ['Atividades concluídas (mediana)', s => s.medianCompletionPct === null ? '—' : numberPt(s.medianCompletionPct) + '%'],
+  ];
+  return reportTable('Indicadores de frequência e regularidade por turma', ['Indicador', ...summaries.map(s => s.name)],
+    indicators.map(([label, format]) => [label, ...summaries.map(s => s.n ? format(s) : '—')]));
+}
+
 function compareView(state, c) {
   const heading = '<h1 data-view-heading tabindex="-1">Comparar turmas</h1>';
   if (state.classes.length < 2) return `<section class="surface stack">${heading}
     <p>Carregue o log de outra turma para comparar. Cada turma precisa de um nome diferente, por exemplo com o ano e o semestre.</p><div><button type="button" data-action="upload">Carregar outra turma</button></div></section>`;
-  const isExcluded = offer => state.excludedFromComparison?.has(normalizeName(offer.name));
-  const offers = state.classes.filter(offer => !isExcluded(offer));
+  const offers = comparisonOffers(state);
   const controls = `<ul class="compare-offers" aria-label="Turmas da comparação">${state.classes.map((offer, index) => {
-    const excluded = isExcluded(offer);
+    const excluded = isExcludedFromComparison(state, offer);
     return `<li>${uiEscape(offer.name)} <button type="button" id="compare-offer-${index}"
       data-action="toggle-comparison" data-index="${index}"
       aria-label="${excluded ? 'Reincluir' : 'Excluir da comparação'}: ${uiEscape(offer.name)}">${excluded ? 'Reincluir' : '×'}</button></li>`;
@@ -658,6 +680,7 @@ function compareView(state, c) {
     ${chartFigure(patterns, 'Padrões por turma', reportTable('Padrões por turma', ['Padrão', ...names],
       PATTERNS.map(({ id, label }) => [label, ...summaries.map(s => s.patternCounts[id] + ' (' + numberPt(s.patternPct[id]) + '%)')])))}
     ${reportTable('Indicadores por turma', ['Indicador', ...names], compareRows(summaries).map(({ label, values }) => [label, ...values]))}
+    ${frequencyReport(summaries)}
   </div>`;
 }
 
@@ -798,4 +821,13 @@ function printReport(c) {
       <p>© Profa. Jaline Mombach · jaline.mombach@iffarroupilha.edu.br</p>
     </footer>` : '';
   document.body?.classList.toggle('printing-class', Boolean(c));
+}
+
+function printComparison(state) {
+  const offers = comparisonOffers(state);
+  const report = document.querySelector('#print-report');
+  report.innerHTML = `<section class="print-comparison"><h1>Comparar turmas</h1>
+    ${offers.length < 2 ? '<p>Inclua pelo menos duas turmas para comparar.</p>' : frequencyReport(offers.map(summarizeClass))}
+    </section>`;
+  document.body?.classList.toggle('printing-class', true);
 }

@@ -497,6 +497,10 @@ h2 { color: #123324; }
   #print-report h1 { margin: 0; font-size: 15pt; line-height: 1.15; color: var(--green); }
   #print-report .print-period { grid-column: 2; margin-top: .8mm; font-size: 8pt; color: #3c3c3c; }
   #print-report .print-demo { font-weight: 700; }
+  #print-report .print-comparison .table-scroll { margin-top: 3mm; overflow: visible; border: 0; }
+  #print-report .print-comparison table { width: 100%; min-width: 0; }
+  #print-report .print-comparison th, #print-report .print-comparison td { white-space: normal; overflow-wrap: anywhere; }
+  #print-report .print-comparison tr { break-inside: avoid; }
   #print-report .class-summary { margin: 2.5mm 0 1.5mm; padding: 1.5mm 0; border-block: .5pt solid #bcbcbc; font-size: 9pt; gap: 0 6mm; }
   #print-report .class-summary span + span::before { background: #666; margin: 0 3mm 0 -3mm; }
   #print-report .print-chart { margin: 0 0 2mm; break-inside: avoid; }
