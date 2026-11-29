@@ -13,6 +13,8 @@ test('the offline page ships exactly the hashes for its embedded blocks', () => 
   const style = page.match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.ok(page.includes(`default-src 'none'; script-src 'sha256-${digest(script)}'; style-src 'sha256-${digest(style)}'; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'`));
   assert.doesNotMatch(page, /\bstyle=("|')|\bsrc="https?:/);
+  assert.match(script, /<svg class="wordmark-logo"[^>]*>[\s\S]*?<path class="cursor"[^>]*>/);
+  assert.match(style, /@media screen and \(prefers-reduced-motion: no-preference\)\s*\{\s*\.wordmark-logo \.cursor\s*\{\s*animation: wordmark-blink/);
   assert.doesNotMatch(page.replace(/<section id="moodle-help"[\s\S]*?<\/section>/, ''), /\bhref="https?:/);
   for (const label of ['Quem precisa de contato', 'Diário semanal', 'Comparar turmas',
     'Conclusão de atividades', 'Como exportar os logs do Moodle']) assert.ok(page.includes(label));

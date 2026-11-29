@@ -379,6 +379,12 @@ h2 { color: #123324; }
 /* Tela inicial: marca em destaque, pergunta em segundo plano */
 .intro h1.wordmark { display: grid; gap: .55rem; font-size: inherit; line-height: 1; letter-spacing: 0; text-wrap: initial; }
 .wordmark-logo { display: block; width: 260px; max-width: 100%; height: auto; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wordmark-logo .cursor { animation: wordmark-blink 1.06s step-end infinite; }
+}
+@keyframes wordmark-blink {
+  50% { opacity: .22; }
+}
 @media (width < 600px) {
   .wordmark-logo { width: 180px; }
 }

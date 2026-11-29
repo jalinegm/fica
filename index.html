@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9VZUrRnkEt0ICyWzmtxWDEa10ZgRr4Xa2VkzjBJnT5M='; style-src 'sha256-PNNRywmsbcyHIhoYH62j8ek7aV39SdQyHC0+WutggNU='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hGMhLs+//UaPcnNQ0E3rxJ0Hl1TbxtZgz+EuMF/lSsA='; style-src 'sha256-6AuCwUl9K6z0KMsaIqQSoS6RVgH5IcD5ImmGlftW1F8='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>FICA · Frequência e Indicadores de Continuidade no AVEA</title>
   <link rel="icon" type="image/svg+xml" sizes="32x32" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNMTAgNkgyMlY5LjVIMThWMjIuNUgyMlYyNkgxMFYyMi41SDE0VjkuNUgxMFoiIGZpbGw9IiNGM0QzNUUiLz4KPC9zdmc+Cg==">
   <link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNNCAySDEyVjRIOVYxMkgxMlYxNEg0VjEySDdWNEg0WiIgZmlsbD0iI0YzRDM1RSIvPgo8L3N2Zz4K">
@@ -390,6 +390,12 @@ h2 { color: #123324; }
 /* Tela inicial: marca em destaque, pergunta em segundo plano */
 .intro h1.wordmark { display: grid; gap: .55rem; font-size: inherit; line-height: 1; letter-spacing: 0; text-wrap: initial; }
 .wordmark-logo { display: block; width: 260px; max-width: 100%; height: auto; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .wordmark-logo .cursor { animation: wordmark-blink 1.06s step-end infinite; }
+}
+@keyframes wordmark-blink {
+  50% { opacity: .22; }
+}
 @media (width < 600px) {
   .wordmark-logo { width: 180px; }
 }
@@ -1379,10 +1385,16 @@ function sampleSheetView() {
 }
 
 function uploadView(state) {
-  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1"><picture>
-      <source media="print, (prefers-reduced-motion: reduce)" srcset="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDU5IDQxMSAxNDIiIHdpZHRoPSI0MTEiIGhlaWdodD0iMTQyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkZJQ0EiPgo8dGl0bGU+RklDQTwvdGl0bGU+CjxkZWZzPjxjbGlwUGF0aCBpZD0iZmljYS1jIj48cGF0aCBkPSJNMTYwIDQwSDMzMFYxMDBIMjYyVjE2NkgzMzBWMjIwSDE2MFoiLz48L2NsaXBQYXRoPjwvZGVmcz4KPHBhdGggZD0iTTE1IDYwSDEwMFY4OEg0NVYxMTdIOTBWMTQ0SDQ1VjIwMEgxNVoiIGZpbGw9IiNGM0VGRTAiLz4KPHBhdGggZD0iTTExMSA2MEgxNjNWNzdIMTQ3VjE4M0gxNjNWMjAwSDExMVYxODNIMTI3Vjc3SDExMVoiIGZpbGw9IiNGM0QzNUUiLz4KPHBhdGggY2xpcC1wYXRoPSJ1cmwoI2ZpY2EtYykiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE3NCAxMzBBNzEgNzEgMCAxIDAgMzE2IDEzMEE3MSA3MSAwIDEgMCAxNzQgMTMwWiBNMjA1IDEzMEE0MCA0MCAwIDEgMSAyODUgMTMwQTQwIDQwIDAgMSAxIDIwNSAxMzBaIiBmaWxsPSIjRjNFRkUwIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTMwNiAyMDBMMzQ4IDYwSDM4NEw0MjYgMjAwSDM5NEwzODMuOCAxNjZIMzQ4LjJMMzM4IDIwMFogTTM2NiAxMDYuN0wzNzYgMTQwSDM1NloiIGZpbGw9IiNGM0VGRTAiLz4KPC9zdmc+Cg==">
-      <img class="wordmark-logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjE1IDU5IDQxMSAxNDIiIHdpZHRoPSI0MTEiIGhlaWdodD0iMTQyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IkZJQ0EiPgo8dGl0bGU+RklDQTwvdGl0bGU+CjxzdHlsZT5Aa2V5ZnJhbWVzIHBpc2NhezAlLDQ5Ljkle29wYWNpdHk6MX01MCUsMTAwJXtvcGFjaXR5Oi4yMn19LmN1cnNvcnthbmltYXRpb246cGlzY2EgMS4wNnMgbGluZWFyIGluZmluaXRlfUBtZWRpYSAocHJlZmVycy1yZWR1Y2VkLW1vdGlvbjpyZWR1Y2Upey5jdXJzb3J7YW5pbWF0aW9uOm5vbmV9fTwvc3R5bGU+CjxkZWZzPjxjbGlwUGF0aCBpZD0iZmljYS1jIj48cGF0aCBkPSJNMTYwIDQwSDMzMFYxMDBIMjYyVjE2NkgzMzBWMjIwSDE2MFoiLz48L2NsaXBQYXRoPjwvZGVmcz4KPHBhdGggZD0iTTE1IDYwSDEwMFY4OEg0NVYxMTdIOTBWMTQ0SDQ1VjIwMEgxNVoiIGZpbGw9IiNGM0VGRTAiLz4KPHBhdGggY2xhc3M9ImN1cnNvciIgZD0iTTExMSA2MEgxNjNWNzdIMTQ3VjE4M0gxNjNWMjAwSDExMVYxODNIMTI3Vjc3SDExMVoiIGZpbGw9IiNGM0QzNUUiLz4KPHBhdGggY2xpcC1wYXRoPSJ1cmwoI2ZpY2EtYykiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTE3NCAxMzBBNzEgNzEgMCAxIDAgMzE2IDEzMEE3MSA3MSAwIDEgMCAxNzQgMTMwWiBNMjA1IDEzMEE0MCA0MCAwIDEgMSAyODUgMTMwQTQwIDQwIDAgMSAxIDIwNSAxMzBaIiBmaWxsPSIjRjNFRkUwIi8+CjxwYXRoIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTMwNiAyMDBMMzQ4IDYwSDM4NEw0MjYgMjAwSDM5NEwzODMuOCAxNjZIMzQ4LjJMMzM4IDIwMFogTTM2NiAxMDYuN0wzNzYgMTQwSDM1NloiIGZpbGw9IiNGM0VGRTAiLz4KPC9zdmc+Cg==" alt="FICA" width="260" height="89">
-      </picture>
+  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1"><svg class="wordmark-logo" xmlns="http://www.w3.org/2000/svg" viewBox="15 59 411 142" width="411" height="142" role="img" aria-label="FICA">
+<title>FICA</title>
+
+<defs><clipPath id="fica-c"><path d="M160 40H330V100H262V166H330V220H160Z"/></clipPath></defs>
+<path d="M15 60H100V88H45V117H90V144H45V200H15Z" fill="#F3EFE0"/>
+<path class="cursor" d="M111 60H163V77H147V183H163V200H111V183H127V77H111Z" fill="#F3D35E"/>
+<path clip-path="url(#fica-c)" fill-rule="evenodd" d="M174 130A71 71 0 1 0 316 130A71 71 0 1 0 174 130Z M205 130A40 40 0 1 1 285 130A40 40 0 1 1 205 130Z" fill="#F3EFE0"/>
+<path fill-rule="evenodd" d="M306 200L348 60H384L426 200H394L383.8 166H348.2L338 200Z M366 106.7L376 140H356Z" fill="#F3EFE0"/>
+</svg>
+
       <span class="meaning">Frequência e Indicadores de Continuidade no AVEA</span></h1>
       <p>A FICA lê o log do Moodle e mostra, estudante por estudante, quem está se afastando e como a turma se distribui pelas semanas.</p>
       <button type="button" class="link export-guide" data-action="help">Como exportar os logs do Moodle</button></div>

@@ -97,10 +97,7 @@ function sampleSheetView() {
 }
 
 function uploadView(state) {
-  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1"><picture>
-      <source media="print, (prefers-reduced-motion: reduce)" srcset="{{LOGO_STATIC}}">
-      <img class="wordmark-logo" src="{{LOGO_ANIMATED}}" alt="FICA" width="260" height="89">
-      </picture>
+  return `<section class="start"><div class="intro"><h1 class="wordmark" data-view-heading tabindex="-1">{{LOGO_INLINE}}
       <span class="meaning">Frequência e Indicadores de Continuidade no AVEA</span></h1>
       <p>A FICA lê o log do Moodle e mostra, estudante por estudante, quem está se afastando e como a turma se distribui pelas semanas.</p>
       <button type="button" class="link export-guide" data-action="help">Como exportar os logs do Moodle</button></div>

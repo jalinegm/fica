@@ -7,12 +7,14 @@ const source = path => readFileSync(new URL(path, import.meta.url), 'utf8').repl
 export function buildPage() {
   const logo = name => 'data:image/svg+xml;base64,' + readFileSync(new URL('./logo-fica/' + name + '.svg', import.meta.url)).toString('base64');
   const logos = {
-    LOGO_ANIMATED: logo('fica-site-verde-animado'),
+    LOGO_INLINE: source('./logo-fica/fica-site-verde-animado.svg')
+      .replace(/<style>[\s\S]*?<\/style>/, '')
+      .replace('<svg ', '<svg class="wordmark-logo" '),
     LOGO_STATIC: logo('fica-site-verde'),
     FAVICON_32: logo('favicon-verde-32'),
     FAVICON_16: logo('favicon-verde-16'),
   };
-  const embedLogos = content => content.replace(/\{\{(LOGO_ANIMATED|LOGO_STATIC|FAVICON_32|FAVICON_16)\}\}/g, (_, key) => logos[key]);
+  const embedLogos = content => content.replace(/\{\{(LOGO_INLINE|LOGO_STATIC|FAVICON_32|FAVICON_16)\}\}/g, (_, key) => logos[key]);
   const js = '\n' + ['core.js', 'charts.js', 'demo.js', 'xlsx.js', 'ui.js'].map(file =>
     embedLogos(source('./src/' + file)).replace(/^import [^\n]+\n/gm, '').replace(/^export /gm, '').trimEnd()).join('\n\n') + '\n';
   const font = name => 'data:font/woff2;base64,' + readFileSync(new URL('./src/fonts/' + name + '.woff2', import.meta.url)).toString('base64');
