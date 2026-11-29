@@ -351,6 +351,31 @@ h2 { color: #123324; }
 :root:not(.on-start) .tag.calm { color: var(--muted); }
 .filters button { color: var(--ink); border-color: #b8bfa8; background: transparent; font-weight: 600; }
 .filters [aria-pressed="true"] { background: #123324; border-color: #123324; color: var(--paper); }
+.compare-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.compare-offers li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline-start: .65rem;
+  border: 1px solid #b8bfa8;
+  border-radius: .35rem;
+  overflow-wrap: anywhere;
+}
+.compare-offers button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: .2rem .5rem;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+}
 
 .surface { background: transparent; border: 0; padding: 0; border-radius: 0; }
 .chart { background: transparent; padding: 0; border-radius: 0; }

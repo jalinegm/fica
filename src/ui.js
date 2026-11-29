@@ -10,7 +10,7 @@ const tabs = [
   ['compare', 'Comparar turmas'], ['completion', 'Conclusão de atividades'],
 ];
 const limitPreferenceKey = 'fica.limite-ausencia';
-const initialState = { classes: [], activeIndex: -1, tab: 'triage', absenceLimit: 14, view: 'upload' };
+const initialState = { classes: [], excludedFromComparison: new Set(), activeIndex: -1, tab: 'triage', absenceLimit: 14, view: 'upload' };
 let currentState = { ...initialState, absenceLimit: loadAbsenceLimit() };
 let preservedForm = null;
 
@@ -333,6 +333,14 @@ function bindPage() {
       case 'demo': showDemo(); break;
       case 'download': downloadSpreadsheet(activeClass(currentState)); break;
       case 'print': window.print(); break;
+      case 'toggle-comparison': {
+        const index = Number(button.dataset.index);
+        const name = normalizeName(currentState.classes[index].name);
+        const excludedFromComparison = new Set(currentState.excludedFromComparison);
+        if (!excludedFromComparison.delete(name)) excludedFromComparison.add(name);
+        update({ excludedFromComparison }, '#compare-offer-' + index);
+        break;
+      }
       case 'copy': void copyGroup(button.dataset.group); break;
       case 'diary-filter': update({ diaryFilter: button.dataset.filter, studentIndex: null }, '#filter-' + button.dataset.filter); break;
       case 'student-detail': {
@@ -624,16 +632,27 @@ function compareView(state, c) {
   const heading = '<h1 data-view-heading tabindex="-1">Comparar turmas</h1>';
   if (state.classes.length < 2) return `<section class="surface stack">${heading}
     <p>Carregue o log de outra turma para comparar. Cada turma precisa de um nome diferente, por exemplo com o ano e o semestre.</p><div><button type="button" data-action="upload">Carregar outra turma</button></div></section>`;
-  const entries = state.classes.map(offer => ({ name: offer.name, series: weeklySeries(offer), highlight: offer === c }));
-  const summaries = state.classes.map(summarizeClass);
+  const isExcluded = offer => state.excludedFromComparison?.has(normalizeName(offer.name));
+  const offers = state.classes.filter(offer => !isExcluded(offer));
+  const controls = `<ul class="compare-offers" aria-label="Turmas da comparação">${state.classes.map((offer, index) => {
+    const excluded = isExcluded(offer);
+    return `<li>${uiEscape(offer.name)} <button type="button" id="compare-offer-${index}"
+      data-action="toggle-comparison" data-index="${index}"
+      aria-label="${excluded ? 'Reincluir' : 'Excluir da comparação'}: ${uiEscape(offer.name)}">${excluded ? 'Reincluir' : '×'}</button></li>`;
+  }).join('')}</ul>`;
+  if (offers.length < 2) return `<div class="stack">${heading}${controls}
+    <p>Inclua pelo menos duas turmas para comparar.</p></div>`;
+  const highlighted = offers.includes(c) ? c : offers[0];
+  const entries = offers.map(offer => ({ name: offer.name, series: weeklySeries(offer), highlight: offer === highlighted }));
+  const summaries = offers.map(summarizeClass);
   const names = entries.map(entry => entry.name);
-  const weeks = Array.from({ length: Math.max(...state.classes.map(offer => offer.weeks)) }, (_, i) => 'S' + (i + 1));
+  const weeks = Array.from({ length: Math.max(...offers.map(offer => offer.weeks)) }, (_, i) => 'S' + (i + 1));
   const weekly = lineChart({ title: titleCompare(entries), subtitle: 'Percentual de estudantes com acesso por semana · ofertas alinhadas por semana',
     series: entries.map(e => ({ label: e.name, values: e.series.map(row => row.pct), highlight: e.highlight })), xLabels: weeks, width: webChartWidth });
-  const patterns = patternBars({ title: titlePatterns(summaries[state.activeIndex]),
+  const patterns = patternBars({ title: titlePatterns(summaries[offers.indexOf(highlighted)]),
     subtitle: 'Distribuição percentual dos padrões de acesso por oferta', width: webChartWidth,
     rows: summaries.map(s => ({ label: s.name, counts: s.patternCounts })) });
-  return `<div class="stack">${heading}
+  return `<div class="stack">${heading}${controls}
     ${chartFigure(weekly, 'Acesso semanal por turma', reportTable('Percentual por semana', ['Semana', ...names], weeks.map((week, i) =>
       [week, ...entries.map(entry => entry.series[i] ? numberPt(entry.series[i].pct) + '%' : '—')])))}
     ${chartFigure(patterns, 'Padrões por turma', reportTable('Padrões por turma', ['Padrão', ...names],

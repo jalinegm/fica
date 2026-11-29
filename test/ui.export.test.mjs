@@ -56,6 +56,15 @@ test('the built classic script renders all demo tabs and prepares a named print 
       assert.ok(widths.every(([, width]) => width === '1000'));
     }
   }
+  click({ tab: 'compare' });
+  click({ action: 'toggle-comparison', index: '1' });
+  assert.match(nodes.get('main').innerHTML, /Inclua pelo menos duas turmas/);
+  assert.match(nodes.get('main').innerHTML, /Reincluir: MSI 2026\/1/);
+  assert.doesNotMatch(nodes.get('main').innerHTML, /Indicadores por turma/);
+  assert.match(nodes.get('#navigation').innerHTML, /MSI 2026\/1/);
+  click({ action: 'toggle-comparison', index: '1' });
+  assert.match(nodes.get('main').innerHTML, /Indicadores por turma/);
+  click({ tab: 'triage' });
   click({ action: 'upload' });
   assert.match(nodes.get('main').innerHTML, /Voltar à análise/);
   const originalForm = document.querySelector('main form');

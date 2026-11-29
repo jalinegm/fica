@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hGMhLs+//UaPcnNQ0E3rxJ0Hl1TbxtZgz+EuMF/lSsA='; style-src 'sha256-6AuCwUl9K6z0KMsaIqQSoS6RVgH5IcD5ImmGlftW1F8='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yHL8AhOlSUgn1mEj1OMEJUxOdZCxfYIQRl9vEdhKx/0='; style-src 'sha256-ejZfJmuIhWtesOdJPPlvStTU20TYpOpOlcJkx7uHksA='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>FICA · Frequência e Indicadores de Continuidade no AVEA</title>
   <link rel="icon" type="image/svg+xml" sizes="32x32" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNMTAgNkgyMlY5LjVIMThWMjIuNUgyMlYyNkgxMFYyMi41SDE0VjkuNUgxMFoiIGZpbGw9IiNGM0QzNUUiLz4KPC9zdmc+Cg==">
   <link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNNCAySDEyVjRIOVYxMkgxMlYxNEg0VjEySDdWNEg0WiIgZmlsbD0iI0YzRDM1RSIvPgo8L3N2Zz4K">
@@ -362,6 +362,31 @@ h2 { color: #123324; }
 :root:not(.on-start) .tag.calm { color: var(--muted); }
 .filters button { color: var(--ink); border-color: #b8bfa8; background: transparent; font-weight: 600; }
 .filters [aria-pressed="true"] { background: #123324; border-color: #123324; color: var(--paper); }
+.compare-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.compare-offers li {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-inline-start: .65rem;
+  border: 1px solid #b8bfa8;
+  border-radius: .35rem;
+  overflow-wrap: anywhere;
+}
+.compare-offers button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: .2rem .5rem;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+}
 
 .surface { background: transparent; border: 0; padding: 0; border-radius: 0; }
 .chart { background: transparent; padding: 0; border-radius: 0; }
@@ -1298,7 +1323,7 @@ const tabs = [
   ['compare', 'Comparar turmas'], ['completion', 'Conclusão de atividades'],
 ];
 const limitPreferenceKey = 'fica.limite-ausencia';
-const initialState = { classes: [], activeIndex: -1, tab: 'triage', absenceLimit: 14, view: 'upload' };
+const initialState = { classes: [], excludedFromComparison: new Set(), activeIndex: -1, tab: 'triage', absenceLimit: 14, view: 'upload' };
 let currentState = { ...initialState, absenceLimit: loadAbsenceLimit() };
 let preservedForm = null;
 
@@ -1630,6 +1655,14 @@ function bindPage() {
       case 'demo': showDemo(); break;
       case 'download': downloadSpreadsheet(activeClass(currentState)); break;
       case 'print': window.print(); break;
+      case 'toggle-comparison': {
+        const index = Number(button.dataset.index);
+        const name = normalizeName(currentState.classes[index].name);
+        const excludedFromComparison = new Set(currentState.excludedFromComparison);
+        if (!excludedFromComparison.delete(name)) excludedFromComparison.add(name);
+        update({ excludedFromComparison }, '#compare-offer-' + index);
+        break;
+      }
       case 'copy': void copyGroup(button.dataset.group); break;
       case 'diary-filter': update({ diaryFilter: button.dataset.filter, studentIndex: null }, '#filter-' + button.dataset.filter); break;
       case 'student-detail': {
@@ -1921,16 +1954,27 @@ function compareView(state, c) {
   const heading = '<h1 data-view-heading tabindex="-1">Comparar turmas</h1>';
   if (state.classes.length < 2) return `<section class="surface stack">${heading}
     <p>Carregue o log de outra turma para comparar. Cada turma precisa de um nome diferente, por exemplo com o ano e o semestre.</p><div><button type="button" data-action="upload">Carregar outra turma</button></div></section>`;
-  const entries = state.classes.map(offer => ({ name: offer.name, series: weeklySeries(offer), highlight: offer === c }));
-  const summaries = state.classes.map(summarizeClass);
+  const isExcluded = offer => state.excludedFromComparison?.has(normalizeName(offer.name));
+  const offers = state.classes.filter(offer => !isExcluded(offer));
+  const controls = `<ul class="compare-offers" aria-label="Turmas da comparação">${state.classes.map((offer, index) => {
+    const excluded = isExcluded(offer);
+    return `<li>${uiEscape(offer.name)} <button type="button" id="compare-offer-${index}"
+      data-action="toggle-comparison" data-index="${index}"
+      aria-label="${excluded ? 'Reincluir' : 'Excluir da comparação'}: ${uiEscape(offer.name)}">${excluded ? 'Reincluir' : '×'}</button></li>`;
+  }).join('')}</ul>`;
+  if (offers.length < 2) return `<div class="stack">${heading}${controls}
+    <p>Inclua pelo menos duas turmas para comparar.</p></div>`;
+  const highlighted = offers.includes(c) ? c : offers[0];
+  const entries = offers.map(offer => ({ name: offer.name, series: weeklySeries(offer), highlight: offer === highlighted }));
+  const summaries = offers.map(summarizeClass);
   const names = entries.map(entry => entry.name);
-  const weeks = Array.from({ length: Math.max(...state.classes.map(offer => offer.weeks)) }, (_, i) => 'S' + (i + 1));
+  const weeks = Array.from({ length: Math.max(...offers.map(offer => offer.weeks)) }, (_, i) => 'S' + (i + 1));
   const weekly = lineChart({ title: titleCompare(entries), subtitle: 'Percentual de estudantes com acesso por semana · ofertas alinhadas por semana',
     series: entries.map(e => ({ label: e.name, values: e.series.map(row => row.pct), highlight: e.highlight })), xLabels: weeks, width: webChartWidth });
-  const patterns = patternBars({ title: titlePatterns(summaries[state.activeIndex]),
+  const patterns = patternBars({ title: titlePatterns(summaries[offers.indexOf(highlighted)]),
     subtitle: 'Distribuição percentual dos padrões de acesso por oferta', width: webChartWidth,
     rows: summaries.map(s => ({ label: s.name, counts: s.patternCounts })) });
-  return `<div class="stack">${heading}
+  return `<div class="stack">${heading}${controls}
     ${chartFigure(weekly, 'Acesso semanal por turma', reportTable('Percentual por semana', ['Semana', ...names], weeks.map((week, i) =>
       [week, ...entries.map(entry => entry.series[i] ? numberPt(entry.series[i].pct) + '%' : '—')])))}
     ${chartFigure(patterns, 'Padrões por turma', reportTable('Padrões por turma', ['Padrão', ...names],
