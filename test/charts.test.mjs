@@ -37,3 +37,12 @@ test('stacked bars use the same full width for each nonempty offering', () => {
   assert.equal(widths.length, 5);
   assert.ok(Math.abs(widths[0] + widths[1] - widths[2] - widths[3] - widths[4]) < 0.001);
 });
+
+test('narrow segments expose the percentage and student count in their tooltip', () => {
+  const chart = patternBars({ title: 'Padrões', subtitle: 'Distribuição', rows: [
+    { label: 'A & B', counts: { irregular: 14, regular: 1 } },
+  ] });
+  assert.match(chart, /<title>A &amp; B · Regular · 6,7% · 1 estudante<\/title><\/rect>/);
+  assert.doesNotMatch(chart, /<text[^>]*>Regular<\/text>/);
+  assert.match(chart, /<title>A &amp; B · Irregular · 93,3% · 14 estudantes<\/title><\/rect><g pointer-events="none">/);
+});

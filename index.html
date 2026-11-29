@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2/dJnolCDyLSGAibflhPTRGDpPjQKNKBnmb2k8a9ZBk='; style-src 'sha256-KQIBBvH/gk8WiHcq5FXZ8NsrgUWv0MUHiyXeC4KmYzU='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-esS9sv6crj6C4rGH5dHBHUGI4DnbhDyGZUJKwhEU3JA='; style-src 'sha256-h/PmDLuqtjFEIDm86vyaK8Iq7Y1O1kZ4v8LeqblX8SE='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>FICA · Frequência e Indicadores de Continuidade no AVEA</title>
   <link rel="icon" type="image/svg+xml" sizes="32x32" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNMTAgNkgyMlY5LjVIMThWMjIuNUgyMlYyNkgxMFYyMi41SDE0VjkuNUgxMFoiIGZpbGw9IiNGM0QzNUUiLz4KPC9zdmc+Cg==">
   <link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNNCAySDEyVjRIOVYxMkgxMlYxNEg0VjEySDdWNEg0WiIgZmlsbD0iI0YzRDM1RSIvPgo8L3N2Zz4K">
@@ -127,6 +127,10 @@ summary { cursor: pointer; font-weight: 650; color: var(--green); }
 .chart svg { display: block; width: 100%; min-width: 46rem; height: auto; }
 .chart-data { border-top: 1px solid var(--border); padding: .55rem .45rem .2rem; }
 .chart-data[open] summary { margin-bottom: .6rem; }
+.scatter-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; margin: 0; padding: .5rem .45rem .8rem; }
+.scatter-legend li { display: flex; align-items: baseline; gap: .45rem; }
+.scatter-legend li::before { content: ""; flex: 0 0 .7rem; height: .7rem; border-radius: 50%; background: #9aa0a6; }
+.scatter-legend li:first-child::before { background: #2e8b57; }
 .table-scroll { max-width: 100%; overflow: auto; background: var(--white); }
 .report-table, .matrix { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; width: 100%; }
 .report-table caption { text-align: left; font-weight: 650; padding: .4rem .65rem; }
@@ -1104,7 +1108,10 @@ function patternBars({ title, subtitle, rows, width = 820, print = false }) {
         const labels = chartLines(pattern.label, Math.max(7, Math.floor(length / 6)));
         const caption = pct < 8 ? '' : svgText(x + length / 2, top + 37, Math.round(pct) + '%', `text-anchor="middle" fill="${labelColor}"`) +
           labels.map((line, j) => svgText(x + length / 2, top + 14 + j * 11, line, `text-anchor="middle" font-size="10" fill="${labelColor}"`)).join('');
-        return `<rect x="${x}" y="${top}" width="${length}" height="44" fill="${colors[i]}"><title>${pattern.label}: ${count}</title></rect>` + caption;
+        const percentage = pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+        const tooltip = `${label} · ${pattern.label} · ${percentage}% · ${count} ${count === 1 ? 'estudante' : 'estudantes'}`;
+        return `<rect x="${x}" y="${top}" width="${length}" height="44" fill="${colors[i]}"><title>${escapeMarkup(tooltip)}</title></rect>` +
+          (caption ? `<g pointer-events="none">${caption}</g>` : '');
       }).join('');
     }).join(''));
 }
@@ -1862,9 +1869,9 @@ function reportTable(caption, headings, rows) {
         `<td>${uiEscape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
-function chartFigure(svg, label, equivalent) {
+function chartFigure(svg, label, equivalent, legend = '') {
   return `<figure class="chart"><div class="chart-scroll" tabindex="0" role="region" aria-label="${uiEscape(label)}">${svg}</div>
-    <details class="chart-data"><summary>Ver tabela · ${uiEscape(label)}</summary>${equivalent}</details></figure>`;
+    ${legend}<details class="chart-data"><summary>Ver tabela · ${uiEscape(label)}</summary>${equivalent}</details></figure>`;
 }
 
 function weeklyGraphic(c, print = false) {
@@ -2051,14 +2058,17 @@ function completionView(c) {
   if (!eligible.length) return `<section class="surface stack">${heading}<p>O relatório está sem registros de conclusão para os estudantes desta turma.</p></section>`;
   const points = eligible.map(row => ({
     x: row.weeksActive, y: 100 * row.completed / row.completionTotal,
-    label: displayName(row.name), highlight: row.pattern !== 'regular',
+    label: displayName(row.name), highlight: row.pattern === 'regular',
   }));
   const association = spearman(points);
   const title = association >= 0.3 ? 'Quem acessou mais semanas concluiu mais atividades'
     : association <= -0.3 ? 'Quem acessou mais semanas concluiu menos atividades'
       : 'Semanas com acesso e percentual de atividades concluídas por estudante';
-  const scatter = scatterChart({ title, subtitle: 'Verde indica padrões de atenção · ' + periodLabel(c.period), points,
+  const scatter = scatterChart({ title, subtitle: periodLabel(c.period), points,
     xLabel: 'Semanas com acesso', yLabel: 'Atividades concluídas', width: webChartWidth });
+  const legend = `<ul class="scatter-legend" aria-label="Legenda dos padrões de acesso">
+    <li>Padrão regular</li><li>Padrões de atenção (irregular, queda progressiva, acesso concentrado, afastamento ou sem acesso)</li>
+  </ul>`;
   const ordered = c.activities.map((label, i) => ({ label,
     value: Math.round(1000 * eligible.filter(row => row.done[i]).length / eligible.length) / 10,
   })).sort((a, b) => a.value - b.value);
@@ -2069,7 +2079,7 @@ function completionView(c) {
     bars, unit: '%', width: webChartWidth });
   return `<div class="stack">${heading}
     ${chartFigure(scatter, 'Acesso e conclusão por estudante', reportTable('Acesso e conclusão por estudante',
-      ['Estudante', 'Semanas com acesso', 'Atividades concluídas'], points.map(p => [p.label, p.x, numberPt(p.y) + '%'])))}
+      ['Estudante', 'Semanas com acesso', 'Atividades concluídas'], points.map(p => [p.label, p.x, numberPt(p.y) + '%'])), legend)}
     ${chartFigure(byActivity, 'Conclusão por atividade', reportTable('Conclusão por atividade',
       ['Atividade', 'Percentual de estudantes'], bars.map(bar => [bar.label, numberPt(bar.value) + '%'])))}
   </div>`;

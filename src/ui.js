@@ -534,9 +534,9 @@ function reportTable(caption, headings, rows) {
         `<td>${uiEscape(value)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
-function chartFigure(svg, label, equivalent) {
+function chartFigure(svg, label, equivalent, legend = '') {
   return `<figure class="chart"><div class="chart-scroll" tabindex="0" role="region" aria-label="${uiEscape(label)}">${svg}</div>
-    <details class="chart-data"><summary>Ver tabela · ${uiEscape(label)}</summary>${equivalent}</details></figure>`;
+    ${legend}<details class="chart-data"><summary>Ver tabela · ${uiEscape(label)}</summary>${equivalent}</details></figure>`;
 }
 
 function weeklyGraphic(c, print = false) {
@@ -723,14 +723,17 @@ function completionView(c) {
   if (!eligible.length) return `<section class="surface stack">${heading}<p>O relatório está sem registros de conclusão para os estudantes desta turma.</p></section>`;
   const points = eligible.map(row => ({
     x: row.weeksActive, y: 100 * row.completed / row.completionTotal,
-    label: displayName(row.name), highlight: row.pattern !== 'regular',
+    label: displayName(row.name), highlight: row.pattern === 'regular',
   }));
   const association = spearman(points);
   const title = association >= 0.3 ? 'Quem acessou mais semanas concluiu mais atividades'
     : association <= -0.3 ? 'Quem acessou mais semanas concluiu menos atividades'
       : 'Semanas com acesso e percentual de atividades concluídas por estudante';
-  const scatter = scatterChart({ title, subtitle: 'Verde indica padrões de atenção · ' + periodLabel(c.period), points,
+  const scatter = scatterChart({ title, subtitle: periodLabel(c.period), points,
     xLabel: 'Semanas com acesso', yLabel: 'Atividades concluídas', width: webChartWidth });
+  const legend = `<ul class="scatter-legend" aria-label="Legenda dos padrões de acesso">
+    <li>Padrão regular</li><li>Padrões de atenção (irregular, queda progressiva, acesso concentrado, afastamento ou sem acesso)</li>
+  </ul>`;
   const ordered = c.activities.map((label, i) => ({ label,
     value: Math.round(1000 * eligible.filter(row => row.done[i]).length / eligible.length) / 10,
   })).sort((a, b) => a.value - b.value);
@@ -741,7 +744,7 @@ function completionView(c) {
     bars, unit: '%', width: webChartWidth });
   return `<div class="stack">${heading}
     ${chartFigure(scatter, 'Acesso e conclusão por estudante', reportTable('Acesso e conclusão por estudante',
-      ['Estudante', 'Semanas com acesso', 'Atividades concluídas'], points.map(p => [p.label, p.x, numberPt(p.y) + '%'])))}
+      ['Estudante', 'Semanas com acesso', 'Atividades concluídas'], points.map(p => [p.label, p.x, numberPt(p.y) + '%'])), legend)}
     ${chartFigure(byActivity, 'Conclusão por atividade', reportTable('Conclusão por atividade',
       ['Atividade', 'Percentual de estudantes'], bars.map(bar => [bar.label, numberPt(bar.value) + '%'])))}
   </div>`;

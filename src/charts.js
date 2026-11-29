@@ -139,7 +139,10 @@ export function patternBars({ title, subtitle, rows, width = 820, print = false 
         const labels = chartLines(pattern.label, Math.max(7, Math.floor(length / 6)));
         const caption = pct < 8 ? '' : svgText(x + length / 2, top + 37, Math.round(pct) + '%', `text-anchor="middle" fill="${labelColor}"`) +
           labels.map((line, j) => svgText(x + length / 2, top + 14 + j * 11, line, `text-anchor="middle" font-size="10" fill="${labelColor}"`)).join('');
-        return `<rect x="${x}" y="${top}" width="${length}" height="44" fill="${colors[i]}"><title>${pattern.label}: ${count}</title></rect>` + caption;
+        const percentage = pct.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+        const tooltip = `${label} · ${pattern.label} · ${percentage}% · ${count} ${count === 1 ? 'estudante' : 'estudantes'}`;
+        return `<rect x="${x}" y="${top}" width="${length}" height="44" fill="${colors[i]}"><title>${escapeMarkup(tooltip)}</title></rect>` +
+          (caption ? `<g pointer-events="none">${caption}</g>` : '');
       }).join('');
     }).join(''));
 }
