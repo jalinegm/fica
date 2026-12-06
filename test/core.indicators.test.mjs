@@ -61,3 +61,19 @@ test('completions recorded after the end of the period do not count', () => {
   assert.equal(c.lateCompletions, 1);
   assert.match(c.warnings[0], /1 conclusão registrada depois do fim do período/);
 });
+
+test('the upload keeps completion dates so late completions are still removed', async () => {
+  const { withoutEmails } = await import('../src/ui.js');
+  const students = withoutEmails([{ name: 'Ana Exemplo', email: 'ana@example.invalid', done: [true], dates: ['2026-07-21'] }]);
+  assert.deepEqual(students, [{ name: 'Ana Exemplo', done: [true], dates: ['2026-07-21'] }]);
+  const c = build([event('2026-03-02')], { completion: { activities: ['A'], students } });
+  assert.deepEqual([c.students[0].completed, c.lateCompletions], [0, 1]);
+});
+
+test('completions with unreadable dates count and raise a warning', () => {
+  const c = build([event('2026-03-02')], {
+    completion: { activities: ['A'], students: [{ name: 'Ana Exemplo', done: [true], dates: [undefined] }] },
+  });
+  assert.equal(c.students[0].completed, 1);
+  assert.match(c.warnings.join(' '), /Não reconhecemos a data de 1 conclusão/);
+});

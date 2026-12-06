@@ -237,6 +237,11 @@ async function fromFile(input, parse) {
   return parse(await file.text());
 }
 
+// Descarta o e-mail do relatório de conclusão. As datas ficam: o filtro de prazo depende delas.
+export function withoutEmails(students) {
+  return students.map(({ name, done, dates }) => ({ name, done, dates }));
+}
+
 async function submitUpload(form) {
   const logInput = form.querySelector('#log-file');
   const completionInput = form.querySelector('#completion-file');
@@ -260,7 +265,7 @@ async function submitUpload(form) {
     return;
   }
   const [log, completion] = results.map(result => result.value);
-  if (completion) completion.students = completion.students.map(({ name, done }) => ({ name, done }));
+  if (completion) completion.students = withoutEmails(completion.students);
   let draft = completeOffer({ name: log.course || 'Turma', log, completion }, currentState.absenceLimit);
   if (draft.period?.start) {
     const [year, month] = draft.period.start.split('-');
