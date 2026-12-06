@@ -47,3 +47,17 @@ test('a one-week offering supports last-day access and enrolled students without
   });
   assert.deepEqual([c.students[0].longestAbsence, c.students[0].daysSinceLast, c.students[0].gaps7], [7, null, 1]);
 });
+
+test('completions recorded after the end of the period do not count', () => {
+  const c = build([event('2026-03-02')], {
+    completion: {
+      activities: ['A', 'B', 'C'],
+      students: [{ name: 'Ana Exemplo', done: [true, true, true], dates: ['2026-03-10', '2026-03-29', '2026-07-21'] }],
+    },
+  });
+  const [row] = c.students;
+  assert.deepEqual(row.done, [true, true, false]);
+  assert.deepEqual([row.completed, row.completionTotal], [2, 3]);
+  assert.equal(c.lateCompletions, 1);
+  assert.match(c.warnings[0], /1 conclusão registrada depois do fim do período/);
+});

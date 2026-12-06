@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCompletion, normalizeName, identifyPeople, assignCodes } from '../src/core.js';
 
-const csv = ',"Endereço de email","Atividade\n  1",,Atividade 2,\nAna Souza,ana@example.invalid,Concluído,,Não concluído,\nBia Exemplo,,Não concluído,,Concluído,';
+const csv = ',"Endereço de email","Atividade\n  1",,Atividade 2,\nAna Souza,ana@example.invalid,Concluído,2026-07-21 23:09:21,Não concluído,\nBia Exemplo,,Não concluído,,Concluído,';
 const events = [
   { user: 'Professora Exemplo', event: 'O envio foi avaliado.', origin: 'web' },
   { user: 'ana  souza', event: 'Acesso', origin: 'web' },
@@ -13,7 +13,7 @@ const events = [
 test('completion reports read multiline activity titles and completion status', () => {
   const { activities, students } = parseCompletion(csv);
   assert.deepEqual(activities, ['Atividade 1', 'Atividade 2']);
-  assert.deepEqual(students[0], { name: 'Ana Souza', email: 'ana@example.invalid', done: [true, false] });
+  assert.deepEqual(students[0], { name: 'Ana Souza', email: 'ana@example.invalid', done: [true, false], dates: ['2026-07-21', null] });
   assert.deepEqual(students[1].done, [false, true]);
   assert.deepEqual(parseCompletion(',Email address,Quiz,\nAna,,Completed,').students[0].done, [true]);
   assert.throws(() => parseCompletion('Hora,Nome completo,Nome do evento'), { code: 'is-log' });

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-esS9sv6crj6C4rGH5dHBHUGI4DnbhDyGZUJKwhEU3JA='; style-src 'sha256-h/PmDLuqtjFEIDm86vyaK8Iq7Y1O1kZ4v8LeqblX8SE='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q05dlYVNu7LgMuYEl8kzshEq5BzO9zhqDW/0qwgA8OM='; style-src 'sha256-h/PmDLuqtjFEIDm86vyaK8Iq7Y1O1kZ4v8LeqblX8SE='; img-src data:; font-src data:; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
   <title>FICA · Frequência e Indicadores de Continuidade no AVEA</title>
   <link rel="icon" type="image/svg+xml" sizes="32x32" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNMTAgNkgyMlY5LjVIMThWMjIuNUgyMlYyNkgxMFYyMi41SDE0VjkuNUgxMFoiIGZpbGw9IiNGM0QzNUUiLz4KPC9zdmc+Cg==">
   <link rel="icon" type="image/svg+xml" sizes="16x16" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2Ij4KPHJlY3Qgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzI0NTUzRCIvPgo8cGF0aCBkPSJNNCAySDEyVjRIOVYxMkgxMlYxNEg0VjEySDdWNEg0WiIgZmlsbD0iI0YzRDM1RSIvPgo8L3N2Zz4K">
@@ -716,6 +716,7 @@ function parseCompletion(text) {
     name: row[0].trim(),
     email: row[1]?.trim() ?? '',
     done: activities.map((_, i) => ['Concluído', 'Completed'].includes(row[2 + i * 2]?.trim())),
+    dates: activities.map((_, i) => /^\d{4}-\d{2}-\d{2}/.exec(row[3 + i * 2]?.trim() ?? '')?.[0] ?? null),
   }));
   return { activities, students };
 }
@@ -837,7 +838,14 @@ function buildClass({ name, log, completion = null, period = null, overrides = {
     const day = dayKey(event.time);
     if (day >= start && day <= refDate) byStudent.get(normalizeName(event.user))?.push(day);
   }
-  const completedByName = new Map(completion?.students.map(row => [normalizeName(row.name), row.done]));
+  // Só vale a conclusão registrada até o fim do período; conclusões posteriores são descartadas.
+  const enrolled = new Set(people.students.map(normalizeName));
+  let lateCompletions = 0;
+  const completedByName = new Map(completion?.students.map(row => [normalizeName(row.name), row.done.map((done, i) => {
+    const late = done && row.dates?.[i] && row.dates[i] > end;
+    if (late && enrolled.has(normalizeName(row.name))) lateCompletions++;
+    return done && !late;
+  })]));
   const activities = completion?.activities ?? [];
   const students = [...assignCodes(people.students)].map(([name, code]) => {
     const accesses = byStudent.get(normalizeName(name));
@@ -869,7 +877,10 @@ function buildClass({ name, log, completion = null, period = null, overrides = {
   return {
     name, period, weeks, refDate, students, staff: people.staff, source: people.source,
     hasCompletion: Boolean(completion), activities, absenceLimit,
-    warnings: completion ? [] : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
+    lateCompletions,
+    warnings: completion
+      ? lateCompletions ? [`${lateCompletions} ${lateCompletions === 1 ? 'conclusão registrada' : 'conclusões registradas'} depois do fim do período não ${lateCompletions === 1 ? 'entra' : 'entram'} na análise.`] : []
+      : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
   };
 }
 
