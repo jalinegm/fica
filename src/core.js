@@ -133,9 +133,29 @@ export function parseCompletion(text) {
     name: row[0].trim(),
     email: row[1]?.trim() ?? '',
     done: activities.map((_, i) => ['Concluído', 'Completed'].includes(row[2 + i * 2]?.trim())),
-    dates: activities.map((_, i) => /^\d{4}-\d{2}-\d{2}/.exec(row[3 + i * 2]?.trim() ?? '')?.[0] ?? null),
+    dates: activities.map((_, i) => completionDay(row[3 + i * 2] ?? '')),
   }));
   return { activities, students };
+}
+
+// Lê a data de conclusão: formato do Moodle (2026-07-21 23:09:21), formato do log
+// (21/07/26, 23:09) e o formato gravado pelo Excel (21/07/2026 23:09). Devolve AAAA-MM-DD,
+// '' se o campo está vazio e undefined se há texto que não é uma data reconhecida.
+export function completionDay(input) {
+  const value = input.trim();
+  if (!value) return '';
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T]|$)/.exec(value);
+  const br = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?:[ ,]|$)/.exec(value);
+  let parts = null;
+  if (iso) parts = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+  else if (br) parts = [Number(br[3]) + (br[3].length === 2 ? 2000 : 0), Number(br[2]), Number(br[1])];
+  if (parts) {
+    const [year, month, day] = parts;
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date.toISOString().slice(0, 10) : undefined;
+  }
+  const moodle = parseMoodleDate(value);
+  return moodle ? dayKey(moodle) : undefined;
 }
 
 function collapseSpaces(value) {
@@ -258,9 +278,14 @@ export function buildClass({ name, log, completion = null, period = null, overri
   // Só vale a conclusão registrada até o fim do período; conclusões posteriores são descartadas.
   const enrolled = new Set(people.students.map(normalizeName));
   let lateCompletions = 0;
+  let undatedCompletions = 0;
   const completedByName = new Map(completion?.students.map(row => [normalizeName(row.name), row.done.map((done, i) => {
-    const late = done && row.dates?.[i] && row.dates[i] > end;
-    if (late && enrolled.has(normalizeName(row.name))) lateCompletions++;
+    const date = row.dates?.[i];
+    const late = done && Boolean(date) && date > end;
+    if (done && enrolled.has(normalizeName(row.name))) {
+      if (late) lateCompletions++;
+      else if (date === undefined && row.dates) undatedCompletions++;
+    }
     return done && !late;
   })]));
   const activities = completion?.activities ?? [];
@@ -294,10 +319,11 @@ export function buildClass({ name, log, completion = null, period = null, overri
   return {
     name, period, weeks, refDate, students, staff: people.staff, source: people.source,
     hasCompletion: Boolean(completion), activities, absenceLimit,
-    lateCompletions,
-    warnings: completion
-      ? lateCompletions ? [`${lateCompletions} ${lateCompletions === 1 ? 'conclusão registrada' : 'conclusões registradas'} depois do fim do período não ${lateCompletions === 1 ? 'entra' : 'entram'} na análise.`] : []
-      : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
+    lateCompletions, undatedCompletions,
+    warnings: completion ? [
+      ...lateCompletions ? [`${lateCompletions} ${lateCompletions === 1 ? 'conclusão registrada' : 'conclusões registradas'} depois do fim do período não ${lateCompletions === 1 ? 'entra' : 'entram'} na análise.`] : [],
+      ...undatedCompletions ? [`Não reconhecemos a data de ${undatedCompletions} ${undatedCompletions === 1 ? 'conclusão' : 'conclusões'}. ${undatedCompletions === 1 ? 'Ela foi contada' : 'Elas foram contadas'} sem conferir o prazo. Use o CSV baixado do Moodle, sem abrir e salvar no Excel.`] : [],
+    ] : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
   };
 }
 
