@@ -133,6 +133,7 @@ export function parseCompletion(text) {
     name: row[0].trim(),
     email: row[1]?.trim() ?? '',
     done: activities.map((_, i) => ['Concluído', 'Completed'].includes(row[2 + i * 2]?.trim())),
+    dates: activities.map((_, i) => /^\d{4}-\d{2}-\d{2}/.exec(row[3 + i * 2]?.trim() ?? '')?.[0] ?? null),
   }));
   return { activities, students };
 }
@@ -254,7 +255,14 @@ export function buildClass({ name, log, completion = null, period = null, overri
     const day = dayKey(event.time);
     if (day >= start && day <= refDate) byStudent.get(normalizeName(event.user))?.push(day);
   }
-  const completedByName = new Map(completion?.students.map(row => [normalizeName(row.name), row.done]));
+  // Só vale a conclusão registrada até o fim do período; conclusões posteriores são descartadas.
+  const enrolled = new Set(people.students.map(normalizeName));
+  let lateCompletions = 0;
+  const completedByName = new Map(completion?.students.map(row => [normalizeName(row.name), row.done.map((done, i) => {
+    const late = done && row.dates?.[i] && row.dates[i] > end;
+    if (late && enrolled.has(normalizeName(row.name))) lateCompletions++;
+    return done && !late;
+  })]));
   const activities = completion?.activities ?? [];
   const students = [...assignCodes(people.students)].map(([name, code]) => {
     const accesses = byStudent.get(normalizeName(name));
@@ -286,7 +294,10 @@ export function buildClass({ name, log, completion = null, period = null, overri
   return {
     name, period, weeks, refDate, students, staff: people.staff, source: people.source,
     hasCompletion: Boolean(completion), activities, absenceLimit,
-    warnings: completion ? [] : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
+    lateCompletions,
+    warnings: completion
+      ? lateCompletions ? [`${lateCompletions} ${lateCompletions === 1 ? 'conclusão registrada' : 'conclusões registradas'} depois do fim do período não ${lateCompletions === 1 ? 'entra' : 'entram'} na análise.`] : []
+      : ['Estudantes que nunca acessaram não aparecem. Carregue a conclusão de atividades para incluí-los.'],
   };
 }
 

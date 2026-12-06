@@ -29,6 +29,8 @@ Baixe o arquivo [index.html](index.html), salve no computador e abra com dois cl
 
 Os relatórios são lidos no navegador. A política de segurança de conteúdo (CSP) bloqueia conexões de rede iniciadas pela aplicação. A página descarta endereços IP e mantém os relatórios em memória enquanto está aberta. A única preferência guardada no navegador é o limite de ausência. Salve as planilhas e os PDFs exportados em um lugar apropriado para dados da turma.
 
+Só contam as conclusões registradas até o fim do período da turma. Uma atividade marcada como concluída depois dessa data fica fora da contagem, da correlação e da lista de concluídas. A página informa quantas conclusões ficaram de fora.
+
 Acesso ao Moodle não é o mesmo que participação ou aprendizagem. Use estes sinais para conversar com o estudante. Quem nunca acessou só aparece se você carregar o relatório de conclusão de atividades.
 
 ## Como os padrões são definidos
